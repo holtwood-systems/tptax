@@ -41,8 +41,8 @@ allreduce 延迟底（≤2MB 消息全平坦）与渐近总线带宽：
 # 单点 allreduce 曲线（2 卡）
 torchrun --nproc_per_node=2 benchmarks/hccl_allreduce.py --out allreduce.json
 
-# 全矩阵扫描（allreduce/allgather/reduce_scatter/broadcast × 2/4/8 卡）
-python3 benchmarks/hccl_sweep.py --world 4 --out sweep.json
+# 全矩阵扫描（allreduce/allgather/reduce_scatter/broadcast + p2p，按卡数依次 mp.spawn）
+python3 benchmarks/hccl_sweep.py --worlds 2,4,8 --out sweep.json
 ```
 
 实测数据在 `data/`（两份 JSON 即本文全部表格的原始出处），

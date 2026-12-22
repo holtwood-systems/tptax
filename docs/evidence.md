@@ -23,8 +23,10 @@
 
 `data/hccl-sweep-8x910b1.json`（全矩阵扫描）：
 - 顶层是 3 个 `{world, rank, ops}` 条目（world = 2/4/8）；`ops` 按原语分桶，
-  桶内键为字节数字符串，`s` = **微秒**（字段名历史遗留，单位不是秒），`gbps` = payload×world/t（**聚合口径**）
-- 聚合口径随 world 缩放：w2 的 37.0 ≈ 2×18.5，与单链路物理一致
+  桶内键为字节数字符串，`s` = **微秒**（字段名历史遗留，单位不是秒）
+- **`gbps` 口径按原语不同**（脚本原生行为，引用前注意）：
+  allreduce = payload×world/t（聚合口径，w2 的 37.0 ≈ 2×单链路 18.5）；
+  allgather/reduce_scatter/broadcast/p2p = payload/t（每 rank 速率，无缩放）
 - `p2p_send` 的 1MB 条目是 warmup 噪声（首传含建链），读带宽看 16MB 条目
 
 文档中「总线带宽」列默认引用 sweep 的聚合口径并随文注明。

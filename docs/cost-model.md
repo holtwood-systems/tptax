@@ -47,7 +47,9 @@ die 间 HCCS 链路而非显存。decode 的权重读取是 ~1.5 TB/s 量级，*
 | 4 | 147 μs | 122.0 GB/s | 67.8 GB/s | 66.5 GB/s |
 | 8 | 189 μs | 480.1 GB/s | 116.1 GB/s | 121.7 GB/s |
 
-口径说明：延迟底取 256B 消息点；「总线带宽」为聚合口径 payload×world/t。
+口径说明：延迟底取 256B 消息点；allreduce「总线带宽」为聚合口径 payload×world/t，
+allgather/reduce_scatter 峰值是每 rank 速率 payload/t（脚本原生口径，见 evidence.md 数据字典）——
+两列不可直接互比，各自与自己的小消息区比才有意义。
 ≤2MB 消息的延迟散布其实不小（w4 最高 211μs、w8 最高 256μs），
 但**每个尺寸**都不随卡数改善——结论不依赖取哪个点。
 

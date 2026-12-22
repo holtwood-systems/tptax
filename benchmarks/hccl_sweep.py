@@ -5,10 +5,10 @@ Measures: allreduce / all_gather / reduce_scatter / broadcast + device p2p
 bandwidth, across configurable world sizes, message sizes 256B..256MB.
 
 Usage:
-  torchrun --nproc_per_node=N --master_port=29631 hccl_sweep.py --out sweep.json
+  python3 hccl_sweep.py --worlds 2,4,8 --out sweep.json
 
-Simpler mode: spawn N procs in-process via mp.spawn (single node, default).
-Requires: torch + torch_npu, N Ascend NPUs on the same host.
+Spawns N procs in-process via mp.spawn for each world size (single node only).
+Requires: torch + torch_npu, Ascend NPUs on the same host.
 """
 import argparse, json, os, time
 import torch, torch_npu, torch.distributed as dist
@@ -84,7 +84,7 @@ def worker(rank, world, result_q):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--worlds", default="2,4,8")
-    ap.add_argument("--out", default="/tmp/e8i_hccl.json")
+    ap.add_argument("--out", default="/tmp/hccl_sweep.json")
     args = ap.parse_args()
     avail = torch_npu.npu.device_count()
     print(f"[hccl-sweep] visible npus={avail}", flush=True)

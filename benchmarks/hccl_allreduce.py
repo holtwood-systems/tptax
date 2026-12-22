@@ -43,6 +43,8 @@ def main():
     torch.npu.set_device(LOCAL)
 
     dist.init_process_group(backend="hccl")
+    world = dist.get_world_size()
+    busbw_factor = 2 * (world - 1) / world  # NCCL 惯例 ring busbw 因子
 
     res = {}
     for exp in range(12, 31):  # 4KB .. 1GB elements*2B
@@ -56,7 +58,7 @@ def main():
             "elems": n,
             "ms": round(dt * 1000, 3),
             "GBps_algbw": round(n * 2 / dt / 1e9, 1),
-            "GBps_busbw": round(n * 2 / dt / 1e9, 1),
+            "GBps_busbw": round(n * 2 / dt / 1e9 * busbw_factor, 1),
         }
         if rank == 0:
             print(res[list(res)[-1]], list(res)[-1], flush=True)
