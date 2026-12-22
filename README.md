@@ -20,7 +20,7 @@ allreduce 延迟底（≤2MB 消息全平坦）与渐近总线带宽：
 | 4 | 147 μs | 122.0 GB/s |
 | 8 | 189 μs | 480.1 GB/s |
 
-单链路 p2p 单向带宽 ~19.9 GB/s（三个 world 一致 = 物理链路天花板）。
+单链路 p2p 单向带宽 ~19.6 GB/s（三个 world 一致 = 物理链路天花板）。
 代入 Qwen3-8B（hidden 4096、36 层、每层 2 次 allreduce）decode 每步通信税
 **~11-12ms 且不随卡数改善**（延迟底不是 hop-count 线性）——对比 bs=1 TPOT ~13ms，
 小 batch 下 TP 结构性净负。完整推导见 [docs/cost-model.md](docs/cost-model.md)。
