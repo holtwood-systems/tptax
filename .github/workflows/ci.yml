@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sanity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Benchmark scripts compile
+        run: python3 -m py_compile benchmarks/hccl_allreduce.py benchmarks/hccl_sweep.py
+      - name: Data JSONs valid
+        run: python3 -c "import json,glob; [json.load(open(f)) for f in glob.glob('data/*.json')]; print('json ok')"
+      - name: No private infrastructure leakage
+        run: |
+          if grep -rE "([0-9]{1,3}\.){3}[0-9]{1,3}" README.md docs/ benchmarks/ data/ --include="*" \
+            | grep -v "127\.0\.0\.1"; then echo "FAIL: ip literal found"; exit 1; \
+            else echo "no infrastructure ip literals"; fi
