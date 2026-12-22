@@ -69,6 +69,13 @@ python3 benchmarks/hccl_sweep.py --worlds 2,4,8 --out sweep.json
   引擎若用定制 allreduce kernel 可能压缩延迟底——我们鼓励用本仓脚本对比验证。
 - 完整测量方法、环境矩阵与已知限制：[docs/evidence.md](docs/evidence.md)。
 
+## 路线图
+
+- **v1（当前）**：昇腾 910B 证据链——两区制成本模型 + 副本/TP 决策框架，自足完整。
+- **v2 候选**：跨厂商复现篇——同一 TP 税机制在第二家 NPU 厂商芯片上的独立测量
+  （证据已存在，按本仓同样的可复核标准策展中）；以及定制 allreduce 路径的
+  引擎层对比（原语成本 vs vLLM 类引擎实际兑现）。
+
 ## 许可
 
 MIT（[LICENSE](LICENSE)）。数据与分析欢迎在署名前提下引用。
