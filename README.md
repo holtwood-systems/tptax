@@ -45,7 +45,13 @@ torchrun --nproc_per_node=2 benchmarks/hccl_allreduce.py --out allreduce.json
 python3 benchmarks/hccl_sweep.py --worlds 2,4,8 --out sweep.json
 ```
 
-实测数据在 `data/`（两份 JSON 即本文全部表格的原始出处），
+serving 注入端基准（任何 OpenAI 兼容端点，不依赖 NPU——注入课的主角）：
+
+```bash
+python3 benchmarks/bench_openai.py --base-url http://127.0.0.1:8000     --model <model> --concurrency 128 --num-requests 256     --input-tokens 256 --output-tokens 96 --out bench.json
+```
+
+实测数据在 `data/`（通信微基准与 serving 实验的策展 JSON 即本文全部表格的原始出处），
 脚本合计不到 200 行、无第三方依赖之外的假设——换机器重跑即可校验我们的数字。
 
 ## 决策规则速查

@@ -1,0 +1,173 @@
+{
+ "experiment": "injection-side artifact: measurement-tool ceiling vs client count",
+ "measured": "2026-11-05",
+ "curated_from_private_archive": "2026-12-22 (transcribed; endpoints stripped)",
+ "hardware": "4x Ascend 910B2 replicas behind nginx least_conn + up to 4 client hosts",
+ "model": "Qwen3.5-4B bf16",
+ "load": "random 256 input / 96 output tokens (NOTE: different shape from replica-scaling experiment)",
+ "methodology_notes": [
+  "client CPU never saturated (<1 core throughout, 31-37% single-client): bottleneck was never client CPU",
+  "key finding: 2100-2200 tok/s plateau was vllm bench serve tool artifact, not system ceiling; corrected replica ceiling ~4.2-5.0k tok/s",
+  "c256 single-client outperforms multi-client: extra clients add connection contention and CPU fight with colocated replica processes"
+ ],
+ "client_count_scan": [
+  {
+   "total_concurrency": 128,
+   "clients": 1,
+   "aggregate_output_tok_per_s": 3630.1,
+   "aggregation": "total output tokens / max client wall time",
+   "per_client": [
+    {
+     "client": "d",
+     "output_tok_per_s": 3631.7,
+     "wall_s": 6.77,
+     "ttft_mean_ms": 717.7,
+     "tpot_mean_ms": 21.7
+    }
+   ]
+  },
+  {
+   "total_concurrency": 128,
+   "clients": 2,
+   "aggregate_output_tok_per_s": 4373.0,
+   "aggregation": "total output tokens / max client wall time",
+   "per_client": [
+    {
+     "client": "d",
+     "output_tok_per_s": 2192.4,
+     "wall_s": 5.6,
+     "ttft_mean_ms": 566.1,
+     "tpot_mean_ms": 20.7
+    },
+    {
+     "client": "m3",
+     "output_tok_per_s": 2186.9,
+     "wall_s": 5.62,
+     "ttft_mean_ms": 730.0,
+     "tpot_mean_ms": 19.1
+    }
+   ]
+  },
+  {
+   "total_concurrency": 128,
+   "clients": 4,
+   "aggregate_output_tok_per_s": 4365.2,
+   "aggregation": "total output tokens / max client wall time",
+   "per_client": [
+    {
+     "client": "d",
+     "output_tok_per_s": 1101.6,
+     "wall_s": 5.58,
+     "ttft_mean_ms": 786.0,
+     "tpot_mean_ms": 18.5
+    },
+    {
+     "client": "m1",
+     "output_tok_per_s": 1097.8,
+     "wall_s": 5.6,
+     "ttft_mean_ms": 648.8,
+     "tpot_mean_ms": 20.0
+    },
+    {
+     "client": "m2",
+     "output_tok_per_s": 1091.0,
+     "wall_s": 5.63,
+     "ttft_mean_ms": 499.2,
+     "tpot_mean_ms": 21.8
+    },
+    {
+     "client": "m3",
+     "output_tok_per_s": 1100.4,
+     "wall_s": 5.58,
+     "ttft_mean_ms": 745.7,
+     "tpot_mean_ms": 19.1
+    }
+   ]
+  },
+  {
+   "total_concurrency": 256,
+   "clients": 1,
+   "aggregate_output_tok_per_s": 5004.3,
+   "aggregation": "total output tokens / max client wall time",
+   "per_client": [
+    {
+     "client": "d",
+     "output_tok_per_s": 5001.8,
+     "wall_s": 9.35,
+     "ttft_mean_ms": 1108.6,
+     "tpot_mean_ms": 36.6
+    }
+   ]
+  },
+  {
+   "total_concurrency": 256,
+   "clients": 2,
+   "aggregate_output_tok_per_s": 4323.0,
+   "aggregation": "total output tokens / max client wall time",
+   "per_client": [
+    {
+     "client": "d",
+     "output_tok_per_s": 2176.5,
+     "wall_s": 11.29,
+     "ttft_mean_ms": 870.9,
+     "tpot_mean_ms": 38.4
+    },
+    {
+     "client": "m3",
+     "output_tok_per_s": 2161.2,
+     "wall_s": 11.37,
+     "ttft_mean_ms": 1520.2,
+     "tpot_mean_ms": 31.9
+    }
+   ]
+  },
+  {
+   "total_concurrency": 256,
+   "clients": 4,
+   "aggregate_output_tok_per_s": 4226.3,
+   "aggregation": "total output tokens / max client wall time",
+   "per_client": [
+    {
+     "client": "d",
+     "output_tok_per_s": 1060.4,
+     "wall_s": 11.59,
+     "ttft_mean_ms": 1290.9,
+     "tpot_mean_ms": 34.6
+    },
+    {
+     "client": "m1",
+     "output_tok_per_s": 1059.8,
+     "wall_s": 11.59,
+     "ttft_mean_ms": 1048.5,
+     "tpot_mean_ms": 36.3
+    },
+    {
+     "client": "m2",
+     "output_tok_per_s": 1056.5,
+     "wall_s": 11.63,
+     "ttft_mean_ms": 710.0,
+     "tpot_mean_ms": 39.6
+    },
+    {
+     "client": "m3",
+     "output_tok_per_s": 1057.3,
+     "wall_s": 11.62,
+     "ttft_mean_ms": 1422.9,
+     "tpot_mean_ms": 32.8
+    }
+   ]
+  }
+ ],
+ "tool_comparison_c128": [
+  {
+   "tool": "vllm bench serve",
+   "aggregate_output_tok_per_s": 2193,
+   "note": "mean-based accounting includes ramp-up/down; self-reported peak 5270"
+  },
+  {
+   "tool": "bench_openai.py (this repo, benchmarks/)",
+   "aggregate_output_tok_per_s": 3632,
+   "note": "same nginx/replicas/load/concurrency, same hour"
+  }
+ ]
+}
